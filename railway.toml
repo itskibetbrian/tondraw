@@ -1,0 +1,32 @@
+[[services]]
+name = "fastapi"
+root = "/backend"
+builder = "DOCKERFILE"
+dockerfilePath = "/backend/Dockerfile"
+startCommand = "cd backend && uvicorn fastapi_app.main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/health"
+
+[services.deploy]
+preDeployCommand = "cd backend && alembic upgrade head"
+
+[[services]]
+name = "django"
+root = "/backend"
+builder = "DOCKERFILE"
+dockerfilePath = "/backend/Dockerfile"
+startCommand = "cd backend && python django_admin/manage.py runserver 0.0.0.0:$PORT"
+
+[[services]]
+name = "celery"
+root = "/backend"
+builder = "DOCKERFILE"
+dockerfilePath = "/backend/Dockerfile"
+startCommand = "cd backend && celery -A celery_app worker --beat --loglevel=info"
+
+[[services]]
+name = "frontend"
+root = "/frontend"
+builder = "RAILPACK"
+buildCommand = "cd frontend && npm install && npm run build"
+startCommand = "cd frontend && npm run build && npm start"
+
