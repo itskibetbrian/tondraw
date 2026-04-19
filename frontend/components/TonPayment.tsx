@@ -6,6 +6,7 @@ import { TonConnectButton } from "@tonconnect/ui-react";
 import { getShopPackages, purchaseCoins, type Package } from "@/lib/api";
 
 export function TonPayment() {
+  const manifestUrl = process.env.NEXT_PUBLIC_TONCONNECT_MANIFEST_URL;
   const [packages, setPackages] = useState<Package[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
   const [txHash, setTxHash] = useState("");
@@ -91,7 +92,13 @@ export function TonPayment() {
       <div className="glass-card space-y-4 p-5">
         <p className="text-sm uppercase tracking-[0.24em] text-white/60">Pay with TON</p>
         <p className="text-sm text-white/70">{selectedLabel}</p>
-        <TonConnectButton className="!w-full" />
+        {manifestUrl ? (
+          <TonConnectButton className="!w-full" />
+        ) : (
+          <div className="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
+            Add `NEXT_PUBLIC_TONCONNECT_MANIFEST_URL` to enable wallet connection.
+          </div>
+        )}
         <input
           value={txHash}
           onChange={(event) => setTxHash(event.target.value)}
@@ -111,4 +118,3 @@ export function TonPayment() {
     </div>
   );
 }
-

@@ -9,11 +9,10 @@ export default function HomePage() {
 
   return (
     <div className="space-y-5 pb-8">
-      <section className="pt-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-white/60">Telegram Mini App</p>
-        <h1 className="mt-2 text-4xl font-black">Spin for TON Glory</h1>
-        <p className="mt-3 max-w-sm text-sm text-white/70">
-          Spend coins, trigger jackpots, and stack bonus spins inside the Ton Jackpot machine.
+      <section className="pt-4 text-center">
+        <h1 className="font-heading text-4xl font-black">Tondraw</h1>
+        <p className="mx-auto mt-3 max-w-sm text-sm text-white/70">
+          Spend coins, trigger jackpots, and stack bonus spins inside the Tondraw machine.
         </p>
       </section>
 
@@ -23,4 +22,3 @@ export default function HomePage() {
     </div>
   );
 }
-

@@ -15,8 +15,14 @@ export function Providers({ children }: ProvidersProps) {
     initTelegram();
   }, []);
 
+  const manifestUrl = process.env.NEXT_PUBLIC_TONCONNECT_MANIFEST_URL;
+
+  if (!manifestUrl) {
+    return <>{children}</>;
+  }
+
   return (
-    <TonConnectUIProvider manifestUrl={process.env.NEXT_PUBLIC_TONCONNECT_MANIFEST_URL ?? ""}>
+    <TonConnectUIProvider manifestUrl={manifestUrl}>
       {children}
     </TonConnectUIProvider>
   );
