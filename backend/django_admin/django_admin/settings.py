@@ -5,7 +5,7 @@ import dj_database_url
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-tonjackpot")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-tondraw")
 DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "*").split(",")
 
@@ -53,7 +53,7 @@ DATABASES = {
     "default": dj_database_url.parse(
         os.getenv(
             "SYNC_DATABASE_URL",
-            "postgresql://postgres:password@localhost:5432/tonjackpot",
+            "postgresql://postgres:password@localhost:5432/tondraw",
         )
     )
 }
@@ -66,4 +66,3 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-

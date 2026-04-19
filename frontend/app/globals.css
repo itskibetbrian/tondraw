@@ -4,6 +4,11 @@
 
 :root {
   color-scheme: dark;
+  --tg-bg: #070b16;
+  --tg-text: #dbe7ff;
+  --tg-hint: #8ba0c5;
+  --tg-button: #f7c95f;
+  --tg-button-text: #070b16;
 }
 
 html {
@@ -29,8 +34,8 @@ body::before {
 body {
   min-height: 100vh;
   overflow-x: hidden;
-  background: radial-gradient(circle at top, #101b3a 0%, #070b16 55%, #03050b 100%);
-  color: #dbe7ff;
+  background: var(--tg-bg);
+  color: var(--tg-text);
   font-family: var(--font-inter), sans-serif;
   text-align: center;
 }
@@ -51,6 +56,11 @@ h6 {
 .glass-card {
   @apply rounded-3xl border border-white/15 bg-white/10 shadow-panel backdrop-blur-2xl;
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+}
+
+.tg-button {
+  background: var(--tg-button);
+  color: var(--tg-button-text);
 }
 
 .starfield {

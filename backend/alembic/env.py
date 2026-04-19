@@ -19,7 +19,7 @@ if config.config_file_name is not None:
 
 config.set_main_option(
     "sqlalchemy.url",
-    os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:password@localhost:5432/tonjackpot"),
+    os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:password@localhost:5432/tondraw"),
 )
 
 target_metadata = Base.metadata
@@ -59,4 +59,3 @@ else:
     import asyncio
 
     asyncio.run(run_migrations_online())
-

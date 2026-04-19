@@ -1,5 +1,5 @@
 {
-  "name": "tonjackpot-frontend",
+  "name": "tondraw",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,13 +8,19 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@sentry/nextjs": "^9.12.0",
     "@tonconnect/ui-react": "^2.0.9",
     "@twa-dev/sdk": "^8.0.1",
+    "canvas-confetti": "^1.9.3",
+    "framer-motion": "^11.3.19",
+    "howler": "^2.2.4",
     "next": "^15.3.1",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },
   "devDependencies": {
+    "@types/canvas-confetti": "^1.6.4",
+    "@types/howler": "^2.2.12",
     "@types/node": "^20.14.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

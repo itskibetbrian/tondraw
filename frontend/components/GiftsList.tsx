@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { Skeleton } from "@/components/ui/Skeleton";
 import { getGifts, type PrizeGift } from "@/lib/api";
 
 export function GiftsList() {
@@ -36,7 +37,17 @@ export function GiftsList() {
   }, []);
 
   if (loading) {
-    return <div className="glass-card p-5 text-white/70">Loading wins...</div>;
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <div key={index} className="glass-card p-4">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="mt-3 h-4 w-24" />
+            <Skeleton className="mt-4 h-4 w-40" />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (error) {
@@ -65,4 +76,3 @@ export function GiftsList() {
     </div>
   );
 }
-

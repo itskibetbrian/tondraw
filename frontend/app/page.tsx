@@ -1,6 +1,7 @@
 "use client";
 
 import { SlotMachine } from "@/components/SlotMachine";
+import { StreakBanner } from "@/components/StreakBanner";
 import { UserStats } from "@/components/UserStats";
 import { useUser } from "@/hooks/useUser";
 
@@ -16,6 +17,13 @@ export default function HomePage() {
         </p>
       </section>
 
+      {user && user.coins_awarded > 0 && user.streak_day ? (
+        <StreakBanner
+          streakDay={user.streak_day}
+          coinsAwarded={user.coins_awarded}
+          nextMilestone={user.next_milestone}
+        />
+      ) : null}
       <UserStats user={user} loading={loading} />
       {error ? <div className="glass-card p-4 text-rosy">{error}</div> : null}
       <SlotMachine user={user} refetch={refetch} />

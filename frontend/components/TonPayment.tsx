@@ -1,9 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
-import { TonConnectButton } from "@tonconnect/ui-react";
 
+import { Skeleton } from "@/components/ui/Skeleton";
 import { getShopPackages, purchaseCoins, type Package } from "@/lib/api";
+import { SoundManager } from "@/lib/sounds";
+import { haptic } from "@/lib/telegram";
+
+const TonConnectButton = dynamic(
+  () => import("@tonconnect/ui-react").then((module) => module.TonConnectButton),
+  { ssr: false },
+);
 
 export function TonPayment() {
   const manifestUrl = process.env.NEXT_PUBLIC_TONCONNECT_MANIFEST_URL;
@@ -12,6 +20,7 @@ export function TonPayment() {
   const [txHash, setTxHash] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -26,6 +35,10 @@ export function TonPayment() {
       } catch (err) {
         if (active) {
           setMessage(err instanceof Error ? err.message : "Failed to load packages");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
         }
       }
     };
@@ -45,11 +58,13 @@ export function TonPayment() {
 
   const handleSubmit = async () => {
     if (!selectedPackage || !txHash) {
+      haptic.error();
       setMessage("Connect your wallet, send the TON payment, then paste the transaction hash.");
       return;
     }
 
     try {
+      SoundManager.play("click");
       setSubmitting(true);
       const response = await purchaseCoins(selectedPackage.id, txHash);
       setMessage(`Payment pending confirmation • ID ${response.payment_id}`);
@@ -66,11 +81,23 @@ export function TonPayment() {
       <div className="glass-card p-5">
         <p className="text-sm uppercase tracking-[0.24em] text-white/60">Packages</p>
         <div className="mt-4 space-y-3">
+          {loading
+            ? Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="rounded-2xl border border-white/10 p-4">
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="mt-3 h-4 w-20" />
+                </div>
+              ))
+            : null}
           {packages.map((item) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => setSelectedPackage(item)}
+              onClick={() => {
+                setSelectedPackage(item);
+                SoundManager.play("click");
+                haptic.light();
+              }}
               className={`w-full rounded-2xl border px-4 py-4 text-left transition ${
                 selectedPackage?.id === item.id
                   ? "border-accent bg-accent/15"
@@ -109,7 +136,7 @@ export function TonPayment() {
           type="button"
           onClick={handleSubmit}
           disabled={submitting}
-          className="w-full rounded-2xl bg-mint px-4 py-3 font-bold text-ink disabled:opacity-50"
+          className="tg-button w-full rounded-2xl px-4 py-3 font-bold disabled:opacity-50"
         >
           {submitting ? "Submitting..." : "Mark payment as sent"}
         </button>

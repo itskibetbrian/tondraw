@@ -1,11 +1,12 @@
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..auth import TelegramAuthContext, get_current_user
 from ..database import get_db_session
+from ..extensions import limiter
 from ..models import TonPayment, User
 from ..schemas import PaymentResponse, PurchaseRequest, ShopPackage
 from celery_app.tasks import confirm_ton_payment
@@ -20,13 +21,22 @@ SHOP_PACKAGES = [
 ]
 
 
+def _telegram_limit_key(request: Request) -> str:
+    auth_context = getattr(request.state, "telegram_user", None)
+    if auth_context is not None:
+        return f"user:{auth_context.telegram_id}"
+    return request.client.host if request.client else "anonymous"
+
+
 @router.get("/packages", response_model=list[ShopPackage])
 async def get_shop_packages() -> list[ShopPackage]:
     return SHOP_PACKAGES
 
 
 @router.post("/purchase", response_model=PaymentResponse)
+@limiter.limit("5/minute", key_func=_telegram_limit_key)
 async def purchase_coins(
+    request: Request,
     payload: PurchaseRequest,
     auth_context: TelegramAuthContext = Depends(get_current_user),
     session: AsyncSession = Depends(get_db_session),
@@ -64,4 +74,3 @@ async def purchase_coins(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to create TON payment"
         ) from exc
-

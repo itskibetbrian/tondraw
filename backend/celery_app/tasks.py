@@ -8,7 +8,7 @@ from celery import shared_task
 from sqlalchemy import distinct, select
 
 from fastapi_app.database import AsyncSessionLocal
-from fastapi_app.models import SpinResult, TonPayment, Transaction, User
+from fastapi_app.models import LeaderboardWeekly, SpinResult, TonPayment, Transaction, User
 
 
 def _ton_center_headers() -> dict[str, str]:
@@ -105,3 +105,39 @@ def confirm_ton_payment(payment_id: int, tx_hash: str) -> None:
 def send_daily_bonus() -> int:
     return asyncio.run(_send_daily_bonus_async())
 
+
+async def _reset_weekly_leaderboard_async() -> int:
+    today = datetime.now(timezone.utc).date()
+    current_week_start = today - timedelta(days=today.weekday())
+    target_week = current_week_start - timedelta(days=7)
+    rewards = [500, 250, 100]
+
+    async with AsyncSessionLocal() as session:
+        async with session.begin():
+            result = await session.execute(
+                select(LeaderboardWeekly)
+                .where(LeaderboardWeekly.week_start == target_week)
+                .order_by(LeaderboardWeekly.coins_won.desc(), LeaderboardWeekly.spin_count.desc())
+                .limit(3)
+            )
+            winners = result.scalars().all()
+
+            for reward, winner in zip(rewards, winners):
+                user = await session.get(User, winner.user_id, with_for_update=True)
+                if user is None:
+                    continue
+                user.coin_balance += reward
+                session.add(
+                    Transaction(
+                        user_id=user.id,
+                        transaction_type="reward",
+                        amount=reward,
+                        description=f"Weekly leaderboard bonus for week starting {target_week.isoformat()}",
+                    )
+                )
+            return len(winners)
+
+
+@shared_task(name="celery_app.tasks.reset_weekly_leaderboard")
+def reset_weekly_leaderboard() -> int:
+    return asyncio.run(_reset_weekly_leaderboard_async())

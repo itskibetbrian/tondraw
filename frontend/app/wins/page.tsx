@@ -1,4 +1,5 @@
 import { GiftsList } from "@/components/GiftsList";
+import { ReferralCard } from "@/components/ReferralCard";
 
 export default function WinsPage() {
   return (
@@ -8,6 +9,7 @@ export default function WinsPage() {
         <h1 className="font-heading mt-2 text-4xl font-black">Your Prizes</h1>
       </section>
       <GiftsList />
+      <ReferralCard />
     </div>
   );
 }

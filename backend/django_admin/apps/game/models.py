@@ -9,6 +9,13 @@ class User(models.Model):
     last_name = models.CharField(max_length=255, blank=True, null=True)
     coin_balance = models.IntegerField(default=100)
     free_spins = models.IntegerField(default=3)
+    last_login_date = models.DateField(blank=True, null=True)
+    login_streak = models.IntegerField(default=0)
+    longest_streak = models.IntegerField(default=0)
+    referred_by = models.BigIntegerField(blank=True, null=True)
+    referral_count = models.IntegerField(default=0)
+    total_spins = models.IntegerField(default=0)
+    vip_tier = models.CharField(max_length=20, default="bronze")
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()
 
@@ -72,3 +79,26 @@ class TonPayment(models.Model):
         managed = False
         db_table = "ton_payments"
 
+
+class ReferralReward(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    referrer_id = models.BigIntegerField()
+    referred_id = models.BigIntegerField()
+    coins_awarded = models.IntegerField(default=50)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = "referral_rewards"
+
+
+class LeaderboardWeekly(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user_id = models.BigIntegerField()
+    week_start = models.DateField()
+    coins_won = models.IntegerField(default=0)
+    spin_count = models.IntegerField(default=0)
+
+    class Meta:
+        managed = False
+        db_table = "leaderboard_weekly"

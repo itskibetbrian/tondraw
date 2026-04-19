@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, Numeric, String, Text, func
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -17,6 +17,13 @@ class User(Base):
     last_name: Mapped[str | None] = mapped_column(String(255))
     coin_balance: Mapped[int] = mapped_column(Integer, nullable=False, default=100, server_default="100")
     free_spins: Mapped[int] = mapped_column(Integer, nullable=False, default=3, server_default="3")
+    last_login_date: Mapped[date | None] = mapped_column(Date)
+    login_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    longest_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    referred_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id"))
+    referral_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    total_spins: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    vip_tier: Mapped[str] = mapped_column(String(20), nullable=False, default="bronze", server_default="bronze")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
@@ -32,6 +39,15 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
     ton_payments: Mapped[list["TonPayment"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    referral_rewards_sent: Mapped[list["ReferralReward"]] = relationship(
+        foreign_keys="ReferralReward.referrer_id", back_populates="referrer"
+    )
+    referral_rewards_received: Mapped[list["ReferralReward"]] = relationship(
+        foreign_keys="ReferralReward.referred_id", back_populates="referred"
+    )
+    leaderboard_entries: Mapped[list["LeaderboardWeekly"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
@@ -104,3 +120,30 @@ class TonPayment(Base):
 
     user: Mapped[User] = relationship(back_populates="ton_payments")
 
+
+class ReferralReward(Base):
+    __tablename__ = "referral_rewards"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    referrer_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
+    referred_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
+    coins_awarded: Mapped[int] = mapped_column(Integer, nullable=False, default=50, server_default="50")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    referrer: Mapped[User] = relationship(foreign_keys=[referrer_id], back_populates="referral_rewards_sent")
+    referred: Mapped[User] = relationship(foreign_keys=[referred_id], back_populates="referral_rewards_received")
+
+
+class LeaderboardWeekly(Base):
+    __tablename__ = "leaderboard_weekly"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_leaderboard_weekly_user_week"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"), nullable=False)
+    week_start: Mapped[date] = mapped_column(Date, nullable=False)
+    coins_won: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    spin_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+
+    user: Mapped[User] = relationship(back_populates="leaderboard_entries")

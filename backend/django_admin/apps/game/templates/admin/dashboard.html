@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px;">
+  <div style="padding:16px;border:1px solid #d7d7d7;border-radius:12px;">
+    <h3>Total users</h3>
+    <p style="font-size:28px;font-weight:700;">{{ total_users }}</p>
+  </div>
+  <div style="padding:16px;border:1px solid #d7d7d7;border-radius:12px;">
+    <h3>Active users last 24h</h3>
+    <p style="font-size:28px;font-weight:700;">{{ active_users }}</p>
+  </div>
+  <div style="padding:16px;border:1px solid #d7d7d7;border-radius:12px;">
+    <h3>Total spins today</h3>
+    <p style="font-size:28px;font-weight:700;">{{ total_spins_today }}</p>
+  </div>
+  <div style="padding:16px;border:1px solid #d7d7d7;border-radius:12px;">
+    <h3>Total coins in circulation</h3>
+    <p style="font-size:28px;font-weight:700;">{{ total_coins }}</p>
+  </div>
+  <div style="padding:16px;border:1px solid #d7d7d7;border-radius:12px;">
+    <h3>Revenue in TON</h3>
+    <p style="font-size:28px;font-weight:700;">{{ revenue_ton }}</p>
+  </div>
+</div>
+
+<div style="padding:24px;border:1px solid #d7d7d7;border-radius:12px;background:#fff;">
+  <h2 style="margin-bottom:16px;">Prize distribution today</h2>
+  <canvas id="prizeChart" height="120"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById("prizeChart");
+  new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: {{ prize_distribution_labels|safe }},
+      datasets: [{
+        data: {{ prize_distribution_values|safe }},
+        backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"]
+      }]
+    }
+  });
+</script>
+{% endblock %}
